@@ -1,0 +1,2746 @@
+{
+  "info": {
+    "name": "MERN-FSD Bank Requests",
+    "description": "Exercise 03 - User and Request models.\n\nBefore running: start the server (npm start) and create the admin once (node scripts/createAdmin.js). Run the whole collection in order. Each run uses new emails.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Health check",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run\", Math.floor(Math.random() * 90000) + 10000); // new emails on every run"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Server is running\", () => { pm.expect(pm.response.json().message).to.eql(\"Server is running\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 Login as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Login successful\", () => { pm.expect(pm.response.json().message).to.eql(\"Login successful\"); });",
+              "pm.test(\"role is ADMIN\", () => { pm.expect(pm.response.json().data.role).to.eql(\"ADMIN\"); });",
+              "pm.collectionVariables.set(\"adminId\", pm.response.json().data._id);",
+              "const match = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/token=([^;]*)/);",
+              "if (match) pm.collectionVariables.set(\"adminToken\", match[1]);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Register USER A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: User registered successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"); });",
+              "pm.test(\"role is USER\", () => { pm.expect(pm.response.json().data.role).to.eql(\"USER\"); });",
+              "pm.collectionVariables.set(\"aId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Arun Kumar\",\n  \"email\": \"usera{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Login USER A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Login successful\", () => { pm.expect(pm.response.json().message).to.eql(\"Login successful\"); });",
+              "const match = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/token=([^;]*)/);",
+              "if (match) pm.collectionVariables.set(\"aToken\", match[1]);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"usera{{run}}@example.com\",\n  \"password\": \"Secure@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Register USER B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: User registered successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"); });",
+              "pm.test(\"role is USER\", () => { pm.expect(pm.response.json().data.role).to.eql(\"USER\"); });",
+              "pm.collectionVariables.set(\"bId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Priya Sharma\",\n  \"email\": \"userb{{run}}@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Login USER B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Login successful\", () => { pm.expect(pm.response.json().message).to.eql(\"Login successful\"); });",
+              "const match = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/token=([^;]*)/);",
+              "if (match) pm.collectionVariables.set(\"bToken\", match[1]);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"userb{{run}}@example.com\",\n  \"password\": \"Secure@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Create request (USER A)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: Request created successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.test(\"status is PENDING\", () => { pm.expect(pm.response.json().data.status).to.eql(\"PENDING\"); });",
+              "pm.test(\"user is A's id\", () => { pm.expect(pm.response.json().data.user).to.eql(pm.collectionVariables.get(\"aId\")); });",
+              "pm.collectionVariables.set(\"requestId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 Create with user, status, reviewedBy in body",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: Request created successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.test(\"status is PENDING\", () => { pm.expect(pm.response.json().data.status).to.eql(\"PENDING\"); });",
+              "pm.test(\"user is still A\", () => { pm.expect(pm.response.json().data.user).to.eql(pm.collectionVariables.get(\"aId\")); });",
+              "pm.test(\"reviewedBy is ignored\", () => { pm.expect(pm.response.json().data).to.not.have.property(\"reviewedBy\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\",\n  \"user\": \"{{bId}}\",\n  \"status\": \"APPROVED\",\n  \"reviewedBy\": \"{{adminId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 Create without login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Message is: Not authorized, please login\", () => { pm.expect(pm.response.json().message).to.eql(\"Not authorized, please login\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 Create as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: USER role required\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08a loanType CAR",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"CAR\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08b amount 5000",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 5000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08c amount 20000000",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 20000000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08d tenureMonths 5",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 5,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08e tenureMonths 361",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 361,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08f tenureMonths 12.5",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 12.5,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08g short purpose",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"Has an errors list\", () => { pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"short\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 Missing a required field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 My requests (USER A)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Requests fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"Only A's 2 requests\", () => { const body = pm.response.json(); pm.expect(body.count).to.eql(2); body.data.forEach((r) => pm.expect(r.user).to.eql(pm.collectionVariables.get(\"aId\"))); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "my"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 My requests as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: USER role required\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "my"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 All requests as USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: ADMIN role required\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 All requests as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Requests fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"user is populated\", () => { pm.response.json().data.forEach((r) => pm.expect(r.user).to.include.keys(\"name\", \"email\", \"role\")); });",
+              "pm.test(\"No password in response\", () => { pm.expect(pm.response.text()).to.not.include('\"password\"'); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 Get one as owner",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Request fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"); });",
+              "pm.test(\"user.name is Arun Kumar\", () => { pm.expect(pm.response.json().data.user.name).to.eql(\"Arun Kumar\"); });",
+              "pm.test(\"reviewedBy is empty\", () => { pm.expect(pm.response.json().data).to.not.have.property(\"reviewedBy\"); });",
+              "pm.test(\"No password in response\", () => { pm.expect(pm.response.text()).to.not.include('\"password\"'); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Get one as USER B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: you can only access your own requests\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: you can only access your own requests\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Get one as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Request fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 Malformed request id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Invalid request id\", () => { pm.expect(pm.response.json().message).to.eql(\"Invalid request id\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/123",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "123"
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 Valid id not in the database",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Message is: Request not found\", () => { pm.expect(pm.response.json().message).to.eql(\"Request not found\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/665f1c2e8a1b2c3d4e5f6a7b",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "665f1c2e8a1b2c3d4e5f6a7b"
+          ]
+        }
+      }
+    },
+    {
+      "name": "19 Edit amount (owner)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Request updated successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request updated successfully\"); });",
+              "pm.test(\"amount is 2000000\", () => { pm.expect(pm.response.json().data.amount).to.eql(2000000); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 2000000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "20a Edit with status in body",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Only loanType, amount, tenureMonths and purpose can be edited\", () => { pm.expect(pm.response.json().message).to.eql(\"Only loanType, amount, tenureMonths and purpose can be edited\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "20b Edit with user in body",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Only loanType, amount, tenureMonths and purpose can be edited\", () => { pm.expect(pm.response.json().message).to.eql(\"Only loanType, amount, tenureMonths and purpose can be edited\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user\": \"{{bId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "21 Edit with empty body",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: No fields provided to update\", () => { pm.expect(pm.response.json().message).to.eql(\"No fields provided to update\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "22 Edit with invalid amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Validation failed\", () => { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 5000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "23 Edit as USER B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: only the owner can edit or cancel this request\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 50000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "24 Edit as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: only the owner can edit or cancel this request\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 50000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Setup: USER B creates a request to cancel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: Request created successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.collectionVariables.set(\"cancelId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"VEHICLE\",\n  \"amount\": 800000,\n  \"tenureMonths\": 60,\n  \"purpose\": \"Buying a car for daily travel\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Setup: USER B creates a request to approve",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: Request created successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.collectionVariables.set(\"approveId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"EDUCATION\",\n  \"amount\": 1200000,\n  \"tenureMonths\": 120,\n  \"purpose\": \"Fees for a masters degree course\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Setup: USER B creates a request to reject",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: Request created successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.collectionVariables.set(\"rejectId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"PERSONAL\",\n  \"amount\": 300000,\n  \"tenureMonths\": 24,\n  \"purpose\": \"Expenses for a family wedding\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Setup: USER B creates a request that stays PENDING",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Message is: Request created successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.collectionVariables.set(\"pendingId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"loanType\": \"HOME\",\n  \"amount\": 2500000,\n  \"tenureMonths\": 240,\n  \"purpose\": \"Purchase of a 2 BHK apartment in Chennai\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "25 Cancel (owner)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Request cancelled successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request cancelled successfully\"); });",
+              "pm.test(\"status is CANCELLED\", () => { pm.expect(pm.response.json().data.status).to.eql(\"CANCELLED\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{cancelId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{cancelId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "26a Edit the cancelled request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Message is: Request is already CANCELLED and cannot be changed\", () => { pm.expect(pm.response.json().message).to.eql(\"Request is already CANCELLED and cannot be changed\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{cancelId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{cancelId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 50000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "26b Cancel the cancelled request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Message is: Request is already CANCELLED and cannot be changed\", () => { pm.expect(pm.response.json().message).to.eql(\"Request is already CANCELLED and cannot be changed\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{cancelId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{cancelId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "27 Decide as USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: ADMIN role required\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{approveId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{approveId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "28 Status value PENDING",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Status must be APPROVED or REJECTED\", () => { pm.expect(pm.response.json().message).to.eql(\"Status must be APPROVED or REJECTED\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{approveId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{approveId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PENDING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "29 Reject without remarks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Remarks are required when rejecting a request\", () => { pm.expect(pm.response.json().message).to.eql(\"Remarks are required when rejecting a request\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{rejectId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{rejectId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "30 Approve with remarks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Request approved successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request approved successfully\"); });",
+              "pm.test(\"status is APPROVED\", () => { pm.expect(pm.response.json().data.status).to.eql(\"APPROVED\"); });",
+              "pm.test(\"reviewedBy is the ADMIN\", () => { pm.expect(pm.response.json().data.reviewedBy).to.eql(pm.collectionVariables.get(\"adminId\")); });",
+              "pm.test(\"reviewedAt is set\", () => { pm.expect(pm.response.json().data.reviewedAt).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{approveId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{approveId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Documents verified\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "31 Reject with remarks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Request rejected successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Request rejected successfully\"); });",
+              "pm.test(\"status is REJECTED\", () => { pm.expect(pm.response.json().data.status).to.eql(\"REJECTED\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{rejectId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{rejectId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Income is too low for this amount\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "32 Decide an approved request again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Message is: Request is already APPROVED and cannot be changed\", () => { pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{approveId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{approveId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"remarks\": \"Changed my mind\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "33 Owner cancels an approved request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Message is: Request is already APPROVED and cannot be changed\", () => { pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{bToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{approveId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{approveId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "34a All users as ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Users fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Users fetched successfully\"); });",
+              "pm.test(\"No password in response\", () => { pm.expect(pm.response.text()).to.not.include('\"password\"'); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      }
+    },
+    {
+      "name": "34b All users as USER",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: ADMIN role required\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      }
+    },
+    {
+      "name": "35a One user, valid id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: User fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"User fetched successfully\"); });",
+              "pm.test(\"No password in response\", () => { pm.expect(pm.response.text()).to.not.include('\"password\"'); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{aId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{aId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "35b One user, malformed id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Message is: Invalid user id\", () => { pm.expect(pm.response.json().message).to.eql(\"Invalid user id\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/123",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "123"
+          ]
+        }
+      }
+    },
+    {
+      "name": "35c One user, unknown id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Message is: User not found\", () => { pm.expect(pm.response.json().message).to.eql(\"User not found\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/665f1c2e8a1b2c3d4e5f6a7b",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "665f1c2e8a1b2c3d4e5f6a7b"
+          ]
+        }
+      }
+    },
+    {
+      "name": "36a Requests of USER A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Requests fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"count is 2\", () => { pm.expect(pm.response.json().count).to.eql(2); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{aId}}/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{aId}}",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "36b Requests of a user with none",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Requests fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"Empty list\", () => { pm.expect(pm.response.json().data).to.eql([]); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{adminId}}/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{adminId}}",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "37 Delete a request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Message is: Route not found\", () => { pm.expect(pm.response.json().message).to.eql(\"Route not found\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "39 Delete a user as USER (before 38, A must still exist)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: Access denied: ADMIN role required\", () => { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{bId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{bId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "38a Delete USER A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: User and their requests deleted successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"User and their requests deleted successfully\"); });",
+              "pm.test(\"deletedRequests is 2\", () => { pm.expect(pm.response.json().deletedRequests).to.eql(2); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{aId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{aId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "38b USER B's requests remain",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message is: Requests fetched successfully\", () => { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"count is 4\", () => { pm.expect(pm.response.json().count).to.eql(4); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{bId}}/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{bId}}",
+            "requests"
+          ]
+        }
+      }
+    },
+    {
+      "name": "40 Delete the ADMIN account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Message is: ADMIN account cannot be deleted\", () => { pm.expect(pm.response.json().message).to.eql(\"ADMIN account cannot be deleted\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{adminId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{adminId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "41 Deleted user's old cookie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Message is: User no longer exists\", () => { pm.expect(pm.response.json().message).to.eql(\"User no longer exists\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{aToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
+        }
+      }
+    },
+    {
+      "name": "42 Unknown route",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Message is: Route not found\", () => { pm.expect(pm.response.json().message).to.eql(\"Route not found\"); });"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "abc"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@12345"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "aId",
+      "value": ""
+    },
+    {
+      "key": "bId",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "aToken",
+      "value": ""
+    },
+    {
+      "key": "bToken",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "cancelId",
+      "value": ""
+    },
+    {
+      "key": "approveId",
+      "value": ""
+    },
+    {
+      "key": "rejectId",
+      "value": ""
+    },
+    {
+      "key": "pendingId",
+      "value": ""
+    }
+  ]
+}
