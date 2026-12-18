@@ -4,7 +4,7 @@ Local tests were run on 18-12-2026 against a local MongoDB database, with the se
 
 - API tests (8.1): all 30 passed. The Postman collection `MERN-FSD Loan Request Workflow.postman_collection.json` was also run with Newman: 68 requests, 124 assertions, 0 failed.
 - Browser tests (8.2): tests 1 to 25 passed in Chrome, with separate sessions for USER A, USER B and the ADMIN.
-- Production tests (26 to 28): see the section at the end.
+- Production tests (26 to 28): all passed on Vercel, see the section at the end.
 
 `/requests` means `/api/requests` and `/auth` means `/api/auth`.
 
@@ -82,4 +82,12 @@ Local tests were run on 18-12-2026 against a local MongoDB database, with the se
 
 ## Production tests (Vercel)
 
-To be filled in after deployment: tests 26, 27 and 28.
+Run on 18-12-2026 on https://mern-fsd-loan-workflow.vercel.app (backend on Render at https://mern-fsd-loan-workflow.onrender.com, database on MongoDB Atlas), in Chrome with one session for a new USER and one for the ADMIN.
+
+| # | Test | Result |
+|---|------|--------|
+| 26 | Repeat tests 1, 3, 7, 9, 13 and 15 on the live site | All passed. Empty list, draft saved (POST 201), submit with No and Yes, ADMIN list without drafts, reject with remarks (REJECTED, Bank Admin, remarks shown), stale approve gives 409 "Only PENDING requests can be approved or rejected" and shows CANCELLED |
+| 27 | Check the Network tab and the cookie | Every API call goes to the Vercel domain (`/api/...`), never to Render directly. The `token` cookie belongs to the Vercel domain and is HttpOnly, Secure and SameSite Strict |
+| 28 | Refresh `/requests` and `/requests/:id` | Both pages load again (no Vercel 404) and show the data fetched from the server |
+
+Also checked: discarding a draft on the live site shows "Draft discarded." and removes it from the list, and there were no errors in the browser console.
