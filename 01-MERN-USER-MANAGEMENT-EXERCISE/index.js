@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const connectDB = require("./config/db");
 const userRoute = require("./routes/userRoute");
@@ -12,8 +13,9 @@ app.get("/health", (req, res) => {
   res.json({ status: "OK", message: "Server is running" });
 });
 
-app.use("/users", userRoute);
+app.use("/api/users", userRoute);
 
+// these two must stay after the routes
 app.use(notFound);
 app.use(errorHandler);
 

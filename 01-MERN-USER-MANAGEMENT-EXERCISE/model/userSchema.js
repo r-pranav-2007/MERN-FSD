@@ -1,4 +1,5 @@
-const mongoose = require("mongoose");
+﻿const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const emailRegex = /^[\w.+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
@@ -27,6 +28,8 @@ const userSchema = new mongoose.Schema(
         passwordRegex,
         "Password must be at least 8 characters with an uppercase letter, a lowercase letter and a special character",
       ],
+      // not loaded with the user, so later updates don't check the saved hash against the pattern
+      select: false,
     },
     age: {
       type: Number,
@@ -38,12 +41,21 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      required: [true, "Role is required"],
+      enum: {
+        values: ["USER", "ADMIN"],
+        message: "Role must be either USER or ADMIN",
+      },
       default: "USER",
     },
   },
   { timestamps: true }
 );
+
+// the pattern above has already checked the plain password before this runs
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
 
 // don't send the password back in responses
 userSchema.set("toJSON", {
